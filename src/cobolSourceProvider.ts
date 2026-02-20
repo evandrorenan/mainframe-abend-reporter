@@ -15,7 +15,7 @@ export class CobolSourceProvider implements vscode.TextDocumentContentProvider {
         this.jobId = jobId;
     }
 
-    async provideTextDocumentContent(uri: vscode.Uri): Promise<string> {
+    async provideTextDocumentContent(_uri: vscode.Uri): Promise<string> {
         if (!this.jobId) {
             return "No analysis job selected.";
         }

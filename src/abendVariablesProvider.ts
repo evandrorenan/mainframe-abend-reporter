@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { getVariables, getVariableDetail } from './api/client';
+import { getVariables } from './api/client';
 
 export class AbendVariablesProvider implements vscode.TreeDataProvider<VariableItem> {
     private _onDidChangeTreeData: vscode.EventEmitter<VariableItem | undefined | null | void> = new vscode.EventEmitter<VariableItem | undefined | null | void>();

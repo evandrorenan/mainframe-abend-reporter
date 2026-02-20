@@ -46,7 +46,7 @@ export async function getSourceLines(jobId: string, page: number = 1, limit: num
             params: { page, limit }
         });
         return response.data;
-    } catch (error) {
+    } catch (_error) {
         throw new Error('Failed to fetch source lines.');
     }
 }
@@ -57,7 +57,7 @@ export async function getVariables(jobId: string, parentId?: string, page: numbe
             params: { parentId, page, limit, full: false }
         });
         return response.data;
-    } catch (error) {
+    } catch (_error) {
         throw new Error('Failed to fetch variables.');
     }
 }
@@ -68,7 +68,7 @@ export async function getVariableDetail(jobId: string, varId: string): Promise<a
             params: { truncate: false }
         });
         return response.data;
-    } catch (error) {
+    } catch (_error) {
         throw new Error('Failed to fetch variable details.');
     }
 }
@@ -77,7 +77,7 @@ export async function getAnnotations(jobId: string): Promise<any[]> {
     try {
         const response = await axios.get(`${API_BASE_URL}/jobs/${jobId}/annotations`);
         return response.data;
-    } catch (error) {
+    } catch (_error) {
         throw new Error('Failed to fetch annotations.');
     }
 }

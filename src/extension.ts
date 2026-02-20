@@ -20,14 +20,14 @@ export function activate(context: vscode.ExtensionContext) {
     const abendLineDecoration = vscode.window.createTextEditorDecorationType({
         backgroundColor: new vscode.ThemeColor('editor.findMatchHighlightBackground'),
         isWholeLine: true,
-        overviewRulerLane: vscode.OverviewRulerLane.Error,
+        overviewRulerLane: vscode.OverviewRulerLane.Full,
         overviewRulerColor: new vscode.ThemeColor('editorError.foreground')
     });
 
     const invalidContentDecoration = vscode.window.createTextEditorDecorationType({
         textDecoration: 'underline wavy red',
         cursor: 'crosshair',
-        overviewRulerLane: vscode.OverviewRulerLane.Warning,
+        overviewRulerLane: vscode.OverviewRulerLane.Full,
         overviewRulerColor: new vscode.ThemeColor('editorWarning.foreground')
     });
 
@@ -35,7 +35,7 @@ export function activate(context: vscode.ExtensionContext) {
     let currentAnnotations: any[] = [];
 
     // Analyze Command
-    let disposable = vscode.commands.registerCommand('cobol-abend.analyze', async () => {
+    const disposable = vscode.commands.registerCommand('cobol-abend.analyze', async () => {
         const sysdumpUris = await vscode.window.showOpenDialog({
             canSelectMany: false,
             openLabel: 'Select Sysdump',
@@ -80,7 +80,7 @@ export function activate(context: vscode.ExtensionContext) {
     });
 
     // Load Results Command
-    let loadResultsDisposable = vscode.commands.registerCommand('cobol-abend.loadResults', async (jobId: string) => {
+    const loadResultsDisposable = vscode.commands.registerCommand('cobol-abend.loadResults', async (jobId: string) => {
         console.log(`Loading results for ${jobId}`);
         currentJobId = jobId;
 
@@ -104,7 +104,7 @@ export function activate(context: vscode.ExtensionContext) {
     });
 
     // Reveal Variable Command
-    let revealVariableDisposable = vscode.commands.registerCommand('cobol-abend.revealVariable', async (variable: VariableItem) => {
+    const revealVariableDisposable = vscode.commands.registerCommand('cobol-abend.revealVariable', async (variable: VariableItem) => {
         if (!currentJobId) return;
 
         // Fetch full detail for the variable to show in message
@@ -120,23 +120,23 @@ export function activate(context: vscode.ExtensionContext) {
         const annotation = currentAnnotations.find(a => a.variableId === variable.id);
 
         if (annotation && annotation.lineNumber) {
-             const editor = vscode.window.activeTextEditor;
-             if (editor && editor.document.uri.scheme === CobolSourceProvider.scheme) {
-                 const line = annotation.lineNumber - 1; // 0-based
-                 const range = new vscode.Range(line, 0, line, 0);
+            const editor = vscode.window.activeTextEditor;
+            if (editor && editor.document.uri.scheme === CobolSourceProvider.scheme) {
+                const line = annotation.lineNumber - 1; // 0-based
+                const range = new vscode.Range(line, 0, line, 0);
 
-                 editor.revealRange(range, vscode.TextEditorRevealType.InCenter);
-                 editor.selection = new vscode.Selection(range.start, range.end);
+                editor.revealRange(range, vscode.TextEditorRevealType.InCenter);
+                editor.selection = new vscode.Selection(range.start, range.end);
 
-                 if (variable.isInvalid) {
-                     vscode.window.showWarningMessage(`Variable ${variable.name} has invalid content: ${fullValue}`);
-                 } else {
-                     vscode.window.showInformationMessage(`Variable ${variable.name}: ${fullValue}`);
-                 }
-             }
+                if (variable.isInvalid) {
+                    vscode.window.showWarningMessage(`Variable ${variable.name} has invalid content: ${fullValue}`);
+                } else {
+                    vscode.window.showInformationMessage(`Variable ${variable.name}: ${fullValue}`);
+                }
+            }
         } else {
-             // Just show the value if line number not found
-             vscode.window.showInformationMessage(`Variable ${variable.name}: ${fullValue}`);
+            // Just show the value if line number not found
+            vscode.window.showInformationMessage(`Variable ${variable.name}: ${fullValue}`);
         }
     });
 
@@ -165,4 +165,4 @@ export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(revealVariableDisposable);
 }
 
-export function deactivate() {}
+export function deactivate() { }
