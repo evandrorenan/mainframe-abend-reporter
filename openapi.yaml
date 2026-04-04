@@ -1,0 +1,220 @@
+openapi: 3.0.0
+info:
+  title: Cobol Abend Analyzer API
+  version: 1.0.0
+  description: API for the Cobol Abend Analyzer backend service.
+paths:
+  /api/analyze:
+    post:
+      summary: Upload files for analysis
+      description: Upload a sysdump and a compilation report to start an analysis job.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                sysdump:
+                  type: string
+                  format: binary
+                  description: The sysdump file.
+                report:
+                  type: string
+                  format: binary
+                  description: The compilation report file.
+              required:
+                - sysdump
+                - report
+      responses:
+        '202':
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  jobId:
+                    type: string
+        '400':
+          description: Missing files
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Missing files
+  /api/jobs/{jobId}/status:
+    get:
+      summary: Get job status
+      description: Retrieve the current status of an analysis job.
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+          description: The ID of the job.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: COMPLETED
+                  message:
+                    type: string
+                    example: Job is COMPLETED
+        '404':
+          description: Job not found
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Job not found
+  /api/jobs/{jobId}/source:
+    get:
+      summary: Get source code
+      description: Retrieve the reconstructed COBOL source code lines for a job.
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+          description: The ID of the job.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lines:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        lineNumber:
+                          type: integer
+                        content:
+                          type: string
+                  totalLines:
+                    type: integer
+  /api/jobs/{jobId}/variables:
+    get:
+      summary: Get variables
+      description: Retrieve variables for a job. Can be filtered by parent ID to get child variables.
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+          description: The ID of the job.
+        - in: query
+          name: parentId
+          required: false
+          schema:
+            type: string
+          description: The ID of the parent variable to retrieve its children.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  variables:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string
+                        type:
+                          type: string
+                        value:
+                          type: string
+                        hasChildren:
+                          type: boolean
+                        isInvalid:
+                          type: boolean
+                  totalVariables:
+                    type: integer
+  /api/jobs/{jobId}/variables/{varId}:
+    get:
+      summary: Get variable details
+      description: Retrieve detailed information for a specific variable.
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+          description: The ID of the job.
+        - in: path
+          name: varId
+          required: true
+          schema:
+            type: string
+          description: The ID of the variable.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  type:
+                    type: string
+                  value:
+                    type: string
+                  isTruncated:
+                    type: boolean
+                  hasChildren:
+                    type: boolean
+                  isInvalid:
+                    type: boolean
+  /api/jobs/{jobId}/annotations:
+    get:
+      summary: Get annotations
+      description: Retrieve annotations (errors, warnings) for the source code.
+      parameters:
+        - in: path
+          name: jobId
+          required: true
+          schema:
+            type: string
+          description: The ID of the job.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    lineNumber:
+                      type: integer
+                    message:
+                      type: string
+                    type:
+                      type: string
+                      enum: [ERROR, WARNING]
+                    variableId:
+                      type: string
