@@ -20,14 +20,14 @@ export function activate(context: vscode.ExtensionContext) {
     const abendLineDecoration = vscode.window.createTextEditorDecorationType({
         backgroundColor: new vscode.ThemeColor('editor.findMatchHighlightBackground'),
         isWholeLine: true,
-        overviewRulerLane: vscode.OverviewRulerLane.Error,
+        overviewRulerLane: vscode.OverviewRulerLane.Right,
         overviewRulerColor: new vscode.ThemeColor('editorError.foreground')
     });
 
     const invalidContentDecoration = vscode.window.createTextEditorDecorationType({
         textDecoration: 'underline wavy red',
         cursor: 'crosshair',
-        overviewRulerLane: vscode.OverviewRulerLane.Warning,
+        overviewRulerLane: vscode.OverviewRulerLane.Right,
         overviewRulerColor: new vscode.ThemeColor('editorWarning.foreground')
     });
 
