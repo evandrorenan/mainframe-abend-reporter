@@ -1,5 +1,5 @@
 {
-    "name": "cobol-abend-analyzer",
+    "name": "cobol-abend-analyser-vscode",
     "displayName": "Cobol Abend Analyzer",
     "description": "Analyze COBOL abend dumps and compilation reports.",
     "version": "0.0.1",
