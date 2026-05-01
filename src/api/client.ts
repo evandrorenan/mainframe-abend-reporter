@@ -1,8 +1,12 @@
 import axios from 'axios';
 import * as FormData from 'form-data';
 import * as fs from 'fs';
+import * as vscode from 'vscode';
 
-const API_BASE_URL = 'http://localhost:3000/api';
+function getApiBaseUrl(): string {
+    const config = vscode.workspace.getConfiguration('cobolAbendAnalyzer');
+    return config.get<string>('apiUrl', 'http://localhost:8080/api/v1');
+}
 
 export interface JobStatus {
     status: 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
@@ -15,7 +19,7 @@ export async function uploadFiles(sysdumpPath: string, reportPath: string): Prom
     formData.append('report', fs.createReadStream(reportPath));
 
     try {
-        const response = await axios.post(`${API_BASE_URL}/analyze`, formData, {
+        const response = await axios.post(`${getApiBaseUrl()}/analyze`, formData, {
             headers: {
                 ...formData.getHeaders()
             }
@@ -32,7 +36,7 @@ export async function uploadFiles(sysdumpPath: string, reportPath: string): Prom
 
 export async function getJobStatus(jobId: string): Promise<JobStatus> {
     try {
-        const response = await axios.get(`${API_BASE_URL}/jobs/${jobId}/status`);
+        const response = await axios.get(`${getApiBaseUrl()}/jobs/${jobId}/status`);
         return response.data;
     } catch (error: any) {
         console.error('Get status failed:', error);
@@ -42,7 +46,7 @@ export async function getJobStatus(jobId: string): Promise<JobStatus> {
 
 export async function getSourceLines(jobId: string, page: number = 1, limit: number = 100): Promise<{ lines: any[], totalLines: number }> {
     try {
-        const response = await axios.get(`${API_BASE_URL}/jobs/${jobId}/source`, {
+        const response = await axios.get(`${getApiBaseUrl()}/jobs/${jobId}/source`, {
             params: { page, limit }
         });
         return response.data;
@@ -53,7 +57,7 @@ export async function getSourceLines(jobId: string, page: number = 1, limit: num
 
 export async function getVariables(jobId: string, parentId?: string, page: number = 1, limit: number = 50): Promise<{ variables: any[], totalVariables: number }> {
     try {
-        const response = await axios.get(`${API_BASE_URL}/jobs/${jobId}/variables`, {
+        const response = await axios.get(`${getApiBaseUrl()}/jobs/${jobId}/variables`, {
             params: { parentId, page, limit, full: false }
         });
         return response.data;
@@ -64,7 +68,7 @@ export async function getVariables(jobId: string, parentId?: string, page: numbe
 
 export async function getVariableDetail(jobId: string, varId: string): Promise<any> {
     try {
-        const response = await axios.get(`${API_BASE_URL}/jobs/${jobId}/variables/${varId}`, {
+        const response = await axios.get(`${getApiBaseUrl()}/jobs/${jobId}/variables/${varId}`, {
             params: { truncate: false }
         });
         return response.data;
@@ -75,7 +79,7 @@ export async function getVariableDetail(jobId: string, varId: string): Promise<a
 
 export async function getAnnotations(jobId: string): Promise<any[]> {
     try {
-        const response = await axios.get(`${API_BASE_URL}/jobs/${jobId}/annotations`);
+        const response = await axios.get(`${getApiBaseUrl()}/jobs/${jobId}/annotations`);
         return response.data;
     } catch (_error) {
         throw new Error('Failed to fetch annotations.');
